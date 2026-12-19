@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<title>수강 시간표</title><style>
+:root{--paper:#FFFFFF;--card:#FFFFFF;--ink:#0B1220;--ink-2:#2C3444;--line:#DCE6F5;--brand:#1C3E92;--brand-soft:#E8EFFF;--err:#C62828}
+@media (prefers-color-scheme:dark){:root{--paper:#0A1128;--card:#111B3A;--ink:#EFF3FC;--ink-2:#C9D3E8;--line:#39456E;--brand:#9CC4FF;--brand-soft:#16224A;--err:#FF8A80}}
+*{box-sizing:border-box}html{font-size:calc(16px * var(--scale,1))}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;background:var(--paper);color:var(--ink);font:400 1.1875rem/1.7 "Pretendard Variable","Pretendard",-apple-system,"Malgun Gothic",sans-serif;word-break:keep-all}
+form{width:100%;max-width:360px;padding:28px 24px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+h1{margin:0 0 8px;font-size:1.375rem;font-weight:800;line-height:1.4}
+.sub{margin:0 0 20px;color:var(--ink-2);font-size:1rem}
+input,button{display:block;width:100%;min-height:52px;font:inherit;border-radius:8px}
+input{padding:0 14px;border:1px solid var(--line);background:transparent;color:inherit;font-size:1.5rem;letter-spacing:.5em;text-align:center}
+input:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+button{margin-top:12px;border:0;background:var(--brand);color:#fff;font-weight:700;cursor:pointer}
+@media (prefers-color-scheme:dark){button{color:#0A1128}}
+button:disabled{opacity:.6}
+#msg{min-height:24px;margin:12px 0 0;color:var(--err);font-size:1rem}
+.note{max-width:360px;margin:16px 0 0;padding:12px 16px;background:var(--brand-soft);color:var(--ink-2);border-radius:12px;font-size:.9375rem}
+footer{margin-top:20px;color:var(--ink-2);font-size:.875rem}
+form[hidden]{display:none}
+</style></head><body>
+<form id="f" hidden>
+<h1>휴대폰 번호 뒤 4자리를 입력해 주세요</h1>
+<p class="sub">개인정보 보호를 위해 본인 확인 후 시간표가 열립니다.</p>
+<input id="pw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="휴대폰 번호 뒤 4자리" autofocus>
+<button id="go" type="submit">시간표 열기</button>
+<p id="msg" role="alert"></p>
+</form>
+<p class="note">한 번 열면 이 기기에서는 다음부터 바로 열립니다. 번호가 맞지 않으면 담당 멘토에게 알려 주세요.</p>
+<footer>SBS아카데미 AIX학원 강남지점</footer>
+<script>
+(() => {
+  const SALT = "04b3cf3051c881ebc79570d25991dca2", ITER = 310000, BLOB = "mVU+RLbuHdIwRrJqiXTFQOWPUc5i6X24pt/F9ERRvsMm6BAaZuvNLywf61Iw+eRUIWMECOZtf3PDdwRDQYu/xnFS4kVMaXIDHNgJr+T/eMaks3WJ4aggv4G1S+Mtl/W1y52gTCmWAO/5dyKOVCbq7TqDvqmETenniaCGb4hqghU554I48EHLB+s5zc58pbkrFrd2rSQevmFSEBWOqZMYNlT8IYlkonIyo4UTZ3LrQz4dOLxOE4Dp+xvenLm5Ors8gyD82PrNvTeffO5C3X+1ZpoAAILMZGgPNiGRaF3Tdbn4T+iELXS4vOCtUU2X+d2XmwOxBy1ZF3c+eVlvKQg6XfFAsq5vJo+kKQw1bxF0YUpT/0D1WTeGwYso++R/LRP9UWqxENksH7mf51jRVt4eXAi2ZmP6ScWCeesYpiIoX/18Fh+Sc08xQn22a1UVYc3LvFHZtSwmS9zMooPS1mWiKsxEbBVwcriuakesEvdUGUjUxCZb59gMOq7/8VpfAnvVvhTCx1uyiOYuYPb9A2tCPnYyYR9lQGYqHAOzY5nW5G9ycezG9leDXFvbA3ek37rAGlDyQ1jB2IYQiYAca+juYvL1vom+8Q0O0W8fsDH/m5mGieHOB4xYGqrNgU7ZE8eHQvJODZcPlCfi5pjPeMtF0vSvXG8R7eWfhRurv4q+kyIv66/ovCl8iY/OhXJNcuesdXR8hfj07V38dO+r0slhcTlsnfQ3Zoprdiv3BfuS9WfGaj6g9mJfp5hLIz3Zax0tPxtrz6OvIZdCebJtlbvHl5Sc6Cm8ijR1NggwLEm2/vb+f+bjaI+IpvHbR/eROhn4ViP93HjTvUucW7ZCwn/8HZAergzy13w53P0SYZAw6hVf0cxfjmxrRMW36tf9y3cJuBbnxwDQ1kXwFEItC8+tVpPtNBXBXPWf3xFaMWWjeUWItOONW5+xc6Qc4iLIdfQ3wBw1skesfucDx8QzM6Q7hd59EwEWpN6in1G+vBB1JLHw6i6vOK2AhQ29aI37OTO4h4T7l4rh5niUFEGJY4Vs7L0FG0MUHauEJTMLCJNsQ66H+hYYkM8X6/rioBZXxbgrdAl9CDixN3s66aooh5o6+yr6VAHIhFO1oFEenGxf0Z2yib1ur9YMb8+S75eYh8IDWurwoKZ4GGPBg8o7T7Y6eKSVAUzNQ37PD69PXLb9RJQGKhBsRMiPRFX3regaQH82GiRPD/Q3tjELzkOO/RBzfWjh+qhd5JHSGltjFeQsmw/KUM/94Qqj027t557puplLBc781A8D2AoOLVYl1TccH9uBfmZmrLQe4Poan9zbqK+1bkODk+6h+WCMZGo73LWQjaQ75WaNDYRDPE8cVkxp+9U59G22m7fHEQa0aXB3aC+EJPPj8EouS3psioTyQT5YOD5iIHhJr4TBiYAI3XhmjTmuORos/EEmPa6J5egt/KFg1xC2hsNM043m/Lndxx0QQLNUMtgJYfVrvhqOCxNWMRZcxPVfqEAoYocw5wtJOIHCoxvhSJx7RwaBwN7S+DZensangn7bpyuhA7fc5Dj786SwfghqzCtHJyQ0s2/JeeWHSZbpw+wmktFXdO5JDHWj8XI72PpxM6UziJNgOv3KKcfmf36/ng//BTc83ep1szJsKANpazWMaJuQipADUXo7RW7fII8GT3NTOjTAJFE+fqdnujgxpE7dIgr61uQGOoTvbB+Chblz+sXyJ6muvE1h6p3+fLuaMcDnKirSPxCZJlg30GCJfCeDZo31ksAbjZitI9G0C1PP+lnscPedsEjz2dMOOrbewZmYLnxQIqHbyRwmJUnzky2g9l5lmmCscpCpRTbw303ADEBeuGvPDI/iKTqQ5arFfdRe2ZYaQJS78uvvpDE9/ss2J0Jjy7Fi+O34uVnZEDdgBHpUOYYZOE2djmiNOSV6UCF4zh1B9iJnwlToJBIWY6mV59NqaryBcfIach8GeuwqCkzDMP1V8988x1VF1OqK8FKpWXtfZ4mMOiSn/FgFj7GfzTnfRkyRU4ve+pSzCrIijtJE12Y0mnEk8AJNAqr2tWhZntKMevJ1MOR4HcfHW40+Pdr7IS+ffY4v6IJLRaxwzn2R+ahZp5/fBtGgaOTs4/h83cAK19yY22xuZoD/p2lxMB8sasCBUKbHGtjvCjtd1AnFy1eLcvVojYqjn6eFHrkCl1EAcllmy9vGhfkSWNgKCQb0bC/IxhGlNfZmkd0/Dc4/K0INVvBcpld1weK6A64x6mj0oXX35d6XCWaqCHtDStqtbMfD0m1FoLhzJMOVxejKwN1JdE3buro3GSVqxQeg4/ExootZsyeFdE0dyXpigYcWKtep063yGLnx1PXawV2OBAvu5VqF4dEfLnT1reUO3ITDIYpH4g6u7wg54rnUxdfA5GHc6j/t9Uu/9A5d+9tx9d1XM3yvmGWppqguh7u4qN7BzqNf6115VP4ZKNm2yaDdnVumDw9aK60zR05d2w+iK7qiVCuJ07x1BhFtxRqFKVZ1wMtHJOmmmUPKDIFHEzXXYlpqB96Z5FEwZSiQVBZ9/dSbf+YG8ohylgIuooKCRGR/pRqLH36tTSQ0G4VTkwKlNc4KJ5hFqA8Jng1eIJnO0KfDF2GW1i8QefZoFfrhd6L96CDXmWeUhjcMEi1Wmodmai/JnXYR4Pa2LurL52Or9NeyyqbpvGe3cQsvq4woPK6vyDl33yVATAi5h1EOeqEUNR2K7hO6G0SfJcZ6Lq8QiPklpvakMUNPpjJq2iDsI8s69Lkx7pfc4r6D2mRROKZBvH+OTS/NVB3WH56T2i3Z1ifAVoQn4S1nth1O2BBLRnaYnVhYkkLsT5Zr5IPLN0uAYRbS5kryG5wDTAGDlZc2xVDR5Wf8ELvFhX5Ueag7MpWHV0vmDhNp09uw8hNwa0KKb2v4wwNcSOilpZYlqLZYmXv3r9S2ols0EImOZ62lNO2U", STORE = "tt_pin_b2178a0a";
+  const bytes = h => Uint8Array.from(h.match(/../g), x => parseInt(x, 16));
+  const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+  const load = () => { try { return localStorage.getItem(STORE); } catch (e) { return null; } };
+  const keep = v => { try { v ? localStorage.setItem(STORE, v) : localStorage.removeItem(STORE); } catch (e) {} };
+  const $ = id => document.getElementById(id);
+  async function derive(pw) {
+    const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
+    return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: bytes(SALT), iterations: ITER }, k, 256));
+  }
+  async function unlock(keyHex) {
+    const b = Uint8Array.from(atob(BLOB), c => c.charCodeAt(0));
+    const key = await crypto.subtle.importKey("raw", bytes(keyHex), "AES-GCM", false, ["decrypt"]);
+    const html = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, key, b.slice(12)));
+    keep(keyHex);
+    document.open(); document.write(html); document.close();
+  }
+  function fail(e) {
+    const wrong = e && e.name === "OperationError";
+    if (wrong) keep(null);
+    $("f").hidden = false; $("go").disabled = false;
+    $("msg").textContent = wrong ? "번호가 맞지 않습니다. 다시 입력해 주세요." : "시간표를 열지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
+    $("pw").value = ""; $("pw").focus();
+  }
+  $("f").addEventListener("submit", async e => {
+    e.preventDefault();
+    const v = $("pw").value.replace(/\D/g, "");
+    if (v.length !== 4) { $("msg").textContent = "숫자 4자리를 입력해 주세요."; return; }
+    $("go").disabled = true; $("msg").textContent = "";
+    try { await unlock(await derive(v)); } catch (x) { fail(x); }
+  });
+  const saved = load();
+  if (saved) unlock(saved).catch(e => { fail(e); if (e && e.name === "OperationError") $("msg").textContent = ""; });
+  else $("f").hidden = false;
+})();
+</script></body></html>
